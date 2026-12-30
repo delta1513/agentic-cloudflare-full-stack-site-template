@@ -60,6 +60,7 @@ TypeScript 7 runs side by side with TypeScript 6. In `package.json`, `typescript
 | `app/page.tsx` | The home page. A Server Component that reads the count from KV. |
 | `app/actions.ts` | The Server Action that adds one to the count in KV |
 | `app/counter.tsx` | The Client Component that shows the count and the button |
+| `app/big-red-button.tsx` | The animated red button, drawn as an inline SVG |
 | `app/copy-prompt.tsx` | The box on the home page that shows the agent prompt and its copy button |
 | `app/globals.css` | Global CSS |
 | `public/_headers` | Cache rules for the static files |
@@ -96,7 +97,7 @@ You can test the full app on your machine. You do not need a Cloudflare account,
 1. Run `npm install`.
 2. Run `npm run dev` in the background. Wait until `http://localhost:5173` answers.
 3. Open the page in a browser. You can use Playwright if your environment has it. The count has `data-testid="count"`.
-4. Press the `Increment` button. The count must go up by one.
+4. Press the big red button. Its accessible name is `Increment`. The count must go up by one.
 5. Reload the page. The count must stay the same.
 6. Stop the dev server.
 

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { increment } from "./actions";
+import BigRedButton from "./big-red-button";
 
 export default function Counter({ initialCount }: { initialCount: number }) {
   const [state, action, pending] = useActionState(increment, { count: initialCount });
@@ -9,9 +10,7 @@ export default function Counter({ initialCount }: { initialCount: number }) {
   return (
     <form action={action} className="counter">
       <output data-testid="count">{state.count}</output>
-      <button type="submit" disabled={pending}>
-        Increment
-      </button>
+      <BigRedButton disabled={pending} />
       {state.error && <span role="alert">{state.error}</span>}
     </form>
   );
