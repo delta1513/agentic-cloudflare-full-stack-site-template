@@ -111,7 +111,10 @@ button:disabled {
   outline-offset: 3px;
 }
 
+/* Clicks must land on the button, not on the SVG. A press remounts the cap, and
+   Safari does not submit the form if the clicked element leaves the page. */
 .push-button svg {
+  pointer-events: none;
   display: block;
   width: 5rem;
   height: 5rem;
