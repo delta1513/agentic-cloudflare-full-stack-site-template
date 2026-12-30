@@ -19,7 +19,7 @@ You need facts to write good text. Ask the user these questions. Ask them in one
 2. What does the website do? Use one or two sentences.
 3. Who will use the website?
 4. What pages or features does the user want?
-5. Does the website need a server, a database, or a secret key? If yes, stop. Read section 8 in `AGENTS.md` and tell the user that this template cannot do it.
+5. What data must the website keep? Use the answer to choose the storage. See section 8 in `AGENTS.md`. Do not ask the user to choose the technology.
 
 If the user already gave some of these facts, do not ask for them again. If the user gives a short answer, ask one more question to get the details that you need for `public/llms.txt`.
 
@@ -31,30 +31,31 @@ If the user already gave some of these facts, do not ask for them again. If the 
 
 ## 3. Change the template values
 
-Search the repository for the old name `agentic-cloudflare-static-site-template`. Do not search in `node_modules/`, `out/`, or `.next/`. Replace each use that is part of the template.
+Search the repository for the old name `agentic-cloudflare-full-stack-site-template`. Do not search in `node_modules/`, `dist/`, `.vinext/`, or `.cloudflare/`. Replace each use that is part of the template.
 
 | File | What to change |
 | --- | --- |
-| `wrangler.jsonc` | Set `name` to the project name. |
+| `cloudflare.config.ts` | Set `name` to the project name. Remove the `COUNTER` binding, unless the new project needs it. |
 | `package.json` | Set `name` to the project name. |
 | `package-lock.json` | Run `npm install`. This updates the `name` fields. Do not edit the file by hand. |
 | `app/layout.tsx` | Set `title` and `description` in `metadata`. |
 | `app/page.tsx` | Replace the template text with the home page of the new project. Remove the text about the template, its rationale, its limitations, and how to use it. Remove the footer link to the template repository. |
 | `app/copy-prompt.tsx` | Delete the file, unless the new project needs it. Delete the `.prompt` styles in `app/globals.css` too. |
+| `app/counter.tsx`, `app/actions.ts` | Delete the files, unless the new project needs them. Delete the `.counter` styles in `app/globals.css` too. |
 | `public/get_started.md` | Delete the file. It is only for the template. |
 | `README.md` | Rewrite the file for the new project. Remove the link to the template demo. Remove the template text. Add what the project does and how to run it. |
 | `public/llms.txt` | Rewrite the file. See section 4. |
 
 Do not change these values:
 
-- `output: "export"` and `images: { unoptimized: true }` in `next.config.ts`.
-- `build.command`, `assets.directory`, and `assets.not_found_handling` in `wrangler.jsonc`.
+- `entrypoint` and `assets` in `cloudflare.config.ts`.
+- The plugins in `vite.config.ts`.
 
-If you find other references to the template, change them too. Do not remove the rules in `AGENTS.md` unless the user asks you to.
+If you find other references to the template, change them too. If you remove the counter, update `AGENTS.md` too. Correct the sections that use the counter as the example. Do not remove the other rules in `AGENTS.md` unless the user asks you to.
 
 ## 4. Write `public/llms.txt`
 
-The file `public/llms.txt` gives context to an AI agent that visits the site. Next.js copies it to `out/llms.txt`. The Worker serves it at `/llms.txt`.
+The file `public/llms.txt` gives context to an AI agent that visits the site. The Worker serves it at `/llms.txt`.
 
 The format comes from https://llmstxt.org/index.md. Keep the sections in this order:
 
@@ -82,15 +83,15 @@ Follow these rules:
 
 Do the checks in section 9 of `AGENTS.md`. In addition, do these checks:
 
-1. Search for `agentic-cloudflare-static-site-template`. Make sure that no template reference remains by mistake.
-2. Make sure that `out/llms.txt` exists after `npm run build`.
-3. Make sure that `wrangler.jsonc` `name` is the same as `package.json` `name`.
+1. Search for `agentic-cloudflare-full-stack-site-template`. Make sure that no template reference remains by mistake.
+2. Run the app. Make sure that `/llms.txt` shows the new text.
+3. Make sure that `cloudflare.config.ts` `name` is the same as `package.json` `name`.
 
 ## 6. Push and tell the user
 
 1. Commit the changes with a clear message.
 2. Push as `AGENTS.md` section 10 says.
 3. Tell the user the Worker name that you chose.
-4. Tell the user to do the Cloudflare steps in section 11 of `AGENTS.md`, if the site is not deployed yet.
+4. Tell the user to do the Cloudflare steps in section 11 of `AGENTS.md`, if the site is not deployed yet. Tell the user to set the deploy command to `npx cf deploy --prebuilt`.
 5. Tell the user to check the build in the Cloudflare dashboard.
 6. Tell the user to add the final site address to `public/llms.txt` when they know it.

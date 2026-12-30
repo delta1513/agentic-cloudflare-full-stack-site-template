@@ -1,21 +1,21 @@
-# NextJS + Cloudflare Workers template
+# Full-stack NextJS + Cloudflare Workers template
 
-> A minimal template for building static NextJS sites (App Router, TypeScript, `output: "export"`) that are deployed automatically by Cloudflare Workers on every push to `main`.
+> A minimal template for building full-stack NextJS apps (App Router, TypeScript, vinext) that are deployed automatically to Cloudflare Workers on every push to `main`.
 
-This site is built from a template meant to be used by AI agents. It has no server, database, or secrets: the build produces plain HTML, CSS, and JavaScript that a Cloudflare Worker serves as static assets. Apps that need server code, a database, or third-party services are not supported by this template.
+This site is built from a template meant to be used by AI agents. It supports server code and Cloudflare bindings. The home page shows a counter that a Server Action increments and Workers KV stores. The app runs locally with `npm run dev`, with no Cloudflare account.
 
 ## Docs
 
 - [Get started](/get_started.md): Short instructions for an agent that starts a new application from this template
-- [AGENTS.md](https://raw.githubusercontent.com/delta1513/agentic-cloudflare-static-site-template/main/AGENTS.md): Instructions for agents - stack, commands, what the static export can and cannot do, pre-push checks, and Cloudflare setup
+- [AGENTS.md](https://raw.githubusercontent.com/delta1513/agentic-cloudflare-full-stack-site-template/main/AGENTS.md): Instructions for agents - stack, commands, how to test, supported features, bindings, pre-push checks, and Cloudflare setup
 - [Home page](/): Overview of the template, its rationale, limitations, and a prompt to give to an AI agent
 
 ## Source
 
-- [GitHub repository](https://github.com/delta1513/agentic-cloudflare-static-site-template): Source code for the template
-- [wrangler.jsonc](https://raw.githubusercontent.com/delta1513/agentic-cloudflare-static-site-template/main/wrangler.jsonc): Cloudflare Worker config (name, build command, asset directory)
-- [next.config.ts](https://raw.githubusercontent.com/delta1513/agentic-cloudflare-static-site-template/main/next.config.ts): Next.js config that enables the static export
+- [GitHub repository](https://github.com/delta1513/agentic-cloudflare-full-stack-site-template): Source code for the template
+- [cloudflare.config.ts](https://raw.githubusercontent.com/delta1513/agentic-cloudflare-full-stack-site-template/main/cloudflare.config.ts): Cloudflare Worker config (name, entry point, bindings)
+- [vite.config.ts](https://raw.githubusercontent.com/delta1513/agentic-cloudflare-full-stack-site-template/main/vite.config.ts): Vite config that loads vinext and the Cloudflare plugin
 
 ## Optional
 
-- [Cloudflare Workers static assets docs](https://developers.cloudflare.com/workers/static-assets/index.md): Background on how the site is served
+- [Cloudflare Next.js guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/index.md): Background on vinext and Cloudflare Workers

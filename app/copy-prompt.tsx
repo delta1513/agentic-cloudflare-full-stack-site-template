@@ -32,7 +32,7 @@ export default function CopyPrompt({ prompt }: { prompt: string }) {
   return (
     <div className="prompt">
       <p className="prompt-text">{prompt}</p>
-      <button type="button" className="prompt-copy" onClick={copy}>
+      <button type="button" onClick={copy}>
         <svg
           width="18"
           height="18"

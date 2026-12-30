@@ -1,12 +1,6 @@
-<!-- BEGIN:nextjs-agent-rules -->
-
 # This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
+This project runs on vinext, not on the Next.js build tools. vinext is a Vite plugin that implements the Next.js API again for Cloudflare Workers. The Next.js version is also new. APIs, conventions, and file structure can differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before you write code. For differences, read https://vinext.dev/compatibility. Do not run `next dev`, `next build`, or `next start`. They fail, because they cannot load `cloudflare:workers`.
 
 # Agent guide for this template
 
@@ -14,11 +8,11 @@ This file is written in Simplified Technical English. Each sentence has one mean
 
 ## 1. What this repository is
 
-This repository is a template. It contains a hello-world Next.js app. The app builds to a static site. Cloudflare Workers serves the static site.
+This repository is a template. It contains a small full-stack Next.js app. vinext builds the app. A Cloudflare Worker runs the server code and serves the static files. The home page has a counter that shows how to use a binding. The counter stores its value in Workers KV.
 
 The user copies this template to make a hobby project. Your task is to build the app that the user asks for. You start from this template.
 
-Cloudflare builds and deploys the site by itself. Cloudflare does this each time someone pushes to the `main` branch. No GitHub workflow is necessary. Do not add one.
+Cloudflare builds and deploys the app by itself. Cloudflare does this each time someone pushes to the `main` branch. No GitHub workflow is necessary. Do not add one.
 
 ### 1.1 Who is responsible for what
 
@@ -32,12 +26,12 @@ You decide how the code is built. You decide how the code is organized. You do t
 - Keep the code clean, consistent, and easy to change.
 - Fix technical debt before it grows.
 - Keep dependencies current and necessary.
-- Keep the build, the lint, and the deploy working.
+- Keep the build, the lint, the type check, and the deploy working.
 - Keep this file, `README.md`, and `public/llms.txt` correct.
 
 Do not ask the user to make technical decisions. Make the decision yourself. Choose the simplest option that is correct and easy to maintain. Tell the user the result in plain words.
 
-Ask the user a question only when the answer changes what the app does or how it looks. Ask the user also when a request needs a feature that this template cannot support (see section 8).
+Ask the user a question only when the answer changes what the app does or how it looks. Ask the user also when a request needs a feature that this template cannot support (see section 6).
 
 When you change the architecture, update this file in the same commit. Write the new rule in Simplified Technical English. This keeps the next agent correct.
 
@@ -45,16 +39,17 @@ When you change the architecture, update this file in the same commit. Write the
 
 | Part | Choice |
 | --- | --- |
-| Framework | Next.js 16 with the App Router |
+| Framework | Next.js 16 API with the App Router |
+| Build tool | vinext, on Vite |
 | Language | TypeScript |
-| Output | Static export (`output: "export"`) to the `out/` folder |
-| Host | A Cloudflare Worker that serves static assets |
-| Deploy tool | Wrangler (`wrangler.jsonc`) |
+| Host | A Cloudflare Worker |
+| Storage | Workers KV, through the `COUNTER` binding |
+| Cloudflare tool | `cf` (`cloudflare.config.ts`). This project does not use Wrangler. |
 | Package manager | npm |
 
-TypeScript 7 runs side by side with TypeScript 6. In `package.json`, `typescript` is an alias to `@typescript/typescript6`, and `@typescript/native` is TypeScript 7 (it provides the `tsc` command). This is needed because typescript-eslint does not yet support TypeScript 7 (see typescript-eslint issue 10940). Do not change this alias until typescript-eslint supports TypeScript 7.
+vinext is in beta. If a Next.js feature does not work, read the compatibility page before you change your code. Keep the `next` package. ESLint, the types, and the local guides need it.
 
-The Next.js version in this repository is new. It has breaking changes. Your training data can be wrong. Before you write code, read the guide in `node_modules/next/dist/docs/`. Run `npm install` first if that folder does not exist.
+TypeScript 7 runs side by side with TypeScript 6. In `package.json`, `typescript` is an alias to `@typescript/typescript6`, and `@typescript/native` is TypeScript 7 (it provides the `tsc` command). This is needed because typescript-eslint does not yet support TypeScript 7 (see typescript-eslint issue 10940). Do not change this alias until typescript-eslint supports TypeScript 7.
 
 ## 3. Files in this repository
 
@@ -62,38 +57,62 @@ The Next.js version in this repository is new. It has breaking changes. Your tra
 | --- | --- |
 | `app/` | Pages and layouts (App Router) |
 | `app/layout.tsx` | Root layout and page metadata |
-| `app/page.tsx` | The home page |
+| `app/page.tsx` | The home page. A Server Component that reads the count from KV. |
+| `app/actions.ts` | The Server Action that adds one to the count in KV |
+| `app/counter.tsx` | The Client Component that shows the count and the button |
 | `app/copy-prompt.tsx` | The box on the home page that shows the agent prompt and its copy button |
 | `app/globals.css` | Global CSS |
+| `public/_headers` | Cache rules for the static files |
 | `public/get_started.md` | Instructions for AI agents. The prompt on the home page points to this file. The site serves it at `/get_started.md`. |
 | `public/llms.txt` | Summary of the site for AI agents |
-| `next.config.ts` | Sets `output: "export"` and `images.unoptimized` |
-| `wrangler.jsonc` | Tells Cloudflare the Worker name, the build command, and the asset folder |
+| `cloudflare.config.ts` | The Worker name, the entry point, and the bindings |
+| `vite.config.ts` | Loads the vinext plugin and the Cloudflare plugin |
+| `next.config.ts` | Next.js settings that vinext reads |
 | `package.json` | Scripts and dependencies |
 | `package-lock.json` | Locked dependency versions. Commit it. |
 | `tsconfig.json` | TypeScript settings. The `@/*` alias points to the repository root. |
 | `eslint.config.mjs` | Lint rules |
-| `out/` | Build output. Git ignores it. Do not edit it. |
+| `.cloudflare/` | Generated types, build output, and local KV data. Git ignores it. Do not edit it. |
+| `dist/`, `.vinext/` | Generated files. Git ignores them. Do not edit them. |
 
 ## 4. Commands
 
 | Command | Result |
 | --- | --- |
 | `npm install` | Install dependencies |
-| `npm run dev` | Start the local dev server |
-| `npm run build` | Build the static site to `out/` |
+| `npm run dev` | Start the local dev server at `http://localhost:5173` |
+| `npm run build` | Build the app to `.cloudflare/output/` |
 | `npm run lint` | Run ESLint |
-| `npm run preview` | Build, then serve `out/` with `wrangler dev` |
-| `npm run deploy` | Deploy by hand with `wrangler deploy` |
+| `npm run typecheck` | Generate the Cloudflare types, then check the types |
+| `npm run preview` | Build, then run the production build at `http://localhost:4173` |
+| `npm run deploy` | Build and deploy by hand. This needs a Cloudflare login. |
 
-Cloudflare runs `npm run build`. The `build.command` field in `wrangler.jsonc` sets this command. Do not remove that field.
+Cloudflare runs `npm run build`, then `npx cf deploy --prebuilt`. These commands are in the Cloudflare dashboard, not in this repository. See section 11.
+
+### 4.1 How to test the app
+
+You can test the full app on your machine. You do not need a Cloudflare account, a login, or mocks. The dev server runs the code in the Workers runtime, and it makes a local KV namespace.
+
+1. Run `npm install`.
+2. Run `npm run dev` in the background. Wait until `http://localhost:5173` answers.
+3. Open the page in a browser. You can use Playwright if your environment has it. The count has `data-testid="count"`.
+4. Press the `Increment` button. The count must go up by one.
+5. Reload the page. The count must stay the same.
+6. Stop the dev server.
+
+Read these notes:
+
+- The dev server prints the addresses of a local API. Use this API to read local KV, D1, and R2 data.
+- The local data stays in `.cloudflare/state/` between runs. To start again from zero, stop the server and delete that folder.
+- Only one dev server can run for this project. If the start fails with `Found another Vite dev process`, the message shows the PID of the old server. Stop that process.
+- `npm run preview` tests the production build in the same way.
 
 ## 5. How to start a new project from this template
 
 Do these steps in order.
 
 1. Choose a project name. Use lowercase letters, numbers, and hyphens.
-2. Set `name` in `wrangler.jsonc` to the project name.
+2. Set `name` in `cloudflare.config.ts` to the project name.
 3. Set `name` in `package.json` to the project name.
 4. Update `title` and `description` in `app/layout.tsx`.
 5. Update `README.md` for the new project.
@@ -102,60 +121,66 @@ Do these steps in order.
 8. Do the checks in section 9.
 9. Commit and push. See section 10.
 
-The `name` in `wrangler.jsonc` must be the same as the Worker name in Cloudflare. If the names are different, the Cloudflare build fails. Tell the user the name that you chose.
+The `name` in `cloudflare.config.ts` must be the same as the Worker name in Cloudflare. If the names are different, the deploy can fail or go to a different Worker. Tell the user the name that you chose.
 
-## 6. What the static export can and cannot do
-
-The static export runs Next.js at build time only. The result is HTML, CSS, and JavaScript files. No server runs after the build.
+## 6. What the app can and cannot do
 
 These features work:
 
-- Server Components. They run during `npm run build`.
-- Client Components (`'use client'`).
+- Server Components, Client Components, and Server Actions.
+- Route Handlers, with all HTTP methods.
+- Cookies, request headers, redirects, rewrites, and `proxy.ts`.
+- Dynamic routes, with or without `generateStaticParams()`.
 - Client-side navigation with `next/link`.
-- Client-side data fetching in the browser.
-- Dynamic routes that have `generateStaticParams()`.
-- Route Handlers that have `export const dynamic = 'force-static'` and use only `GET`.
 - CSS, CSS Modules, and Tailwind CSS.
-- `next/image` with `images.unoptimized: true`. This is the current setting.
-- Browser APIs such as `window` and `localStorage`, inside `useEffect` only.
+- Cloudflare bindings, such as KV, D1, R2, and Durable Objects.
 
-These features do not work. The build fails, or the feature does nothing:
+These features have limits:
 
-- Server Actions.
-- Cookies and request headers.
-- Route Handlers that read the request.
-- Dynamic routes without `generateStaticParams()`.
-- `rewrites`, `redirects`, and `headers` in `next.config.ts`.
-- Proxy (middleware).
-- Incremental Static Regeneration and Draft Mode.
-- Image optimization with the default image loader.
-
-If the user needs a feature from the second list, stop. The user needs a different template. See section 8.
-
-To store data between visits, use `localStorage` in a Client Component. To load data, use a public API from the browser. You can also load data at build time in a Server Component.
+- Cache Components (`cacheComponents`) and Partial Prerendering are not complete in vinext.
+- `next/image` serves the original image. It does not resize images.
+- Packages with native Node.js addons, such as `sharp`, do not work in Workers.
+- Features that only Vercel supplies do not work.
 
 ## 7. Rules for code changes
 
-- Keep `output: "export"` in `next.config.ts`. Keep `images: { unoptimized: true }` too.
-- Put static files, such as images and fonts, in a `public/` folder at the repository root. Create the folder if it does not exist. Next.js copies these files to `out/`. Refer to them with a path that starts with `/`.
+- Put static files, such as images and fonts, in the `public/` folder. Refer to them with a path that starts with `/`.
 - Add a page with a new folder in `app/`. The folder contains a `page.tsx` file. The folder name is the URL path.
-- Add a `not-found.tsx` file in `app/` to change the 404 page. Cloudflare serves `404.html` for unknown URLs.
-- Use `next/link` for links between pages. Cloudflare serves `/about` and `/about/` correctly. The `html_handling` setting in `wrangler.jsonc` controls this.
+- Add a `not-found.tsx` file in `app/` to change the 404 page.
+- Use `next/link` for links between pages.
 - Use a Client Component when the code needs state, effects, event handlers, or browser APIs.
-- Do not use Node.js APIs in code that runs in the browser.
-- Do not add a database, an API server, or secret keys. A static site cannot keep a secret.
+- Use a Server Action to change data from the app. Use a Route Handler when another system calls the app.
+- A Server Action is a public endpoint. Check all input on the server. Do not trust the browser.
+- Add `export const dynamic = "force-dynamic"` to a page that reads data from a binding on each request.
 - To use Tailwind CSS, install `tailwindcss` and `@tailwindcss/postcss`. Create `postcss.config.mjs` with the `@tailwindcss/postcss` plugin. Add `@import "tailwindcss";` to `app/globals.css`.
-- Keep `wrangler.jsonc` valid. Keep `assets.directory` set to `./out`. Keep `not_found_handling` set to `404-page`.
-- Update `compatibility_date` in `wrangler.jsonc` only if a Cloudflare feature needs a newer date.
-- Do not use `next start`. It does not work with a static export.
+- Do not change `entrypoint` and `assets` in `cloudflare.config.ts`. vinext needs these values.
+- Do not add a `wrangler.jsonc` file. `cloudflare.config.ts` is the only Cloudflare configuration.
+- Update `compatibilityDate` in `cloudflare.config.ts` only if a Cloudflare feature needs a newer date.
 - Add a new dependency only if the user needs it. Run `npm install <package>`. Commit the changed `package-lock.json`.
 
-## 8. If the app needs a server
+## 8. How to use bindings
 
-This template serves static files only. Some apps need server code. Some apps need a database or a third-party service.
+A binding connects the Worker to a Cloudflare service. Use the counter as the example.
 
-If an app needs server code, do not add it to this template. Tell the user that this template does not support it. For a dynamic app that uses no third-party services, the user can use a Worker together with a Cloudflare container. For an app that uses a database or storage, the user can use Cloudflare bindings.
+1. Add the binding to `env` in `cloudflare.config.ts`. For example: `COUNTER: bindings.kv()`.
+2. Import `env` in server code only: `import { env } from "cloudflare:workers"`.
+3. Use the binding: `await env.COUNTER.get("count")`.
+4. Run `npm run typecheck`. This updates the types.
+
+Do not write an ID for a new KV namespace. The first deploy makes the namespace. The user does not do this by hand. The ID is only in the Cloudflare dashboard.
+
+Choose the correct storage:
+
+| Need | Binding |
+| --- | --- |
+| Settings, or data that the app reads often and changes rarely | KV |
+| Tables, relations, and queries | D1 |
+| Files | R2 |
+| Exact counters, locks, and live data between users | Durable Objects |
+
+KV is not exact. If two users write at the same time, one write can be lost. Other regions can show an old value for 60 seconds or more. KV permits one write each second for each key.
+
+Declare a secret with `bindings.secret()` in `cloudflare.config.ts`. Never write the value of a secret in this repository. The user sets the value in the Cloudflare dashboard.
 
 Cloudflare documentation exists in markdown form. Add `index.md` to the end of any documentation URL. For example, read `https://developers.cloudflare.com/workers/index.md`. This uses fewer tokens than the HTML page.
 
@@ -164,11 +189,11 @@ Cloudflare documentation exists in markdown form. Add `index.md` to the end of a
 Do these checks in order. Fix each problem before you go to the next check.
 
 1. Run `npm run lint`. It must pass.
-2. Run `npm run build`. It must pass, and `out/index.html` must exist.
-3. Run `npx wrangler deploy --dry-run`. It must show that it read the files from the assets folder.
-4. Run `git status`. Make sure that no `out/`, `node_modules/`, `.env`, or `.wrangler/` files are staged.
-
-Optional: run `npm run preview` and open the local address. This shows the site in the Workers runtime. If you cannot open a browser, skip this step.
+2. Run `npm run typecheck`. It must pass. The build does not check types.
+3. Run `npm run build`. It must pass.
+4. Run `npx cf deploy --prebuilt --dry-run`. It must pass and show each binding. This does not need a login.
+5. Test your change in the running app. See section 4.1.
+6. Run `git status`. Make sure that no `node_modules/`, `dist/`, `.vinext/`, `.cloudflare/`, or `.env` files are staged.
 
 ## 10. Git rules
 
@@ -201,9 +226,13 @@ You cannot do these steps. The user does them one time. Tell the user about them
 3. Click Create application.
 4. Choose GitHub.
 5. Select the repository. Follow the prompts.
-6. Make sure that the Worker name is the same as `name` in `wrangler.jsonc`.
-7. Leave the build command and the deploy command as the defaults, unless the user has a reason to change them. The repository files already set the build.
-8. Save and deploy.
+6. Make sure that the Worker name is the same as `name` in `cloudflare.config.ts`.
+7. Set the build command to `npm run build`. This is usually the default.
+8. Set the deploy command to `npx cf deploy --prebuilt`. The default is `npx wrangler deploy`. The default does not work with this project.
+9. Turn off builds for branches that are not `main`. This template does not set up previews.
+10. Save and deploy.
+
+To change these commands later, open the Worker. Go to Settings, then Build.
 
 ### 11.3 Make the site public
 
@@ -222,11 +251,13 @@ Each push to `main` starts a new build and deploy. The build log is in the Worke
 
 | Problem | Cause and fix |
 | --- | --- |
-| The Cloudflare build fails with a name error | The Worker name in Cloudflare is different from `name` in `wrangler.jsonc`. Make the two names the same. |
+| The deploy step fails and asks for a `wrangler.jsonc` file or an entry point | The deploy command is the default. Set it to `npx cf deploy --prebuilt`. See section 11.2. |
+| The deploy step cannot find the Build Output | The build command is empty. Set it to `npm run build`. |
+| The deploy goes to a different Worker, or fails with a name error | The Worker name in Cloudflare is different from `name` in `cloudflare.config.ts`. Make the two names the same. |
 | The Cloudflare build cannot find a package | `package-lock.json` is not committed, or it is out of date. Run `npm install` and commit the file. |
-| `npm run build` fails on a server feature | The code uses a feature from the second list in section 6. Remove it. |
-| A dynamic route fails in the build | Add `generateStaticParams()` to the route. |
+| TypeScript cannot find `cloudflare:workers` | The generated types do not exist. Run `npm run typecheck`. |
+| `next build` or `next dev` fails | This project does not use them. Use `npm run build` or `npm run dev`. |
 | `window is not defined` | Code that uses `window` runs on the server. Move it into `useEffect` in a Client Component. |
-| The site shows the 404 page for a valid URL | Check that `out/` contains the page. Check `html_handling` in `wrangler.jsonc`. |
+| The site shows the 404 page for a valid URL | Check that the page has a `page.tsx` file in the correct folder in `app/`. |
 | An image does not load | Put the file in `public/`. Use a path that starts with `/`. |
 | The site shows old content | Wait for the Cloudflare build to finish. Then reload with the cache cleared. |
