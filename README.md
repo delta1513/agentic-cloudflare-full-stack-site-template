@@ -2,7 +2,7 @@
 
 # What is this?
 
-This repo is a template that you can give to an AI agent so that you can quickly deploy full-stack web apps using a NextJS and Cloudflare Worker stack. It uses [vinext](https://vinext.dev/) to run NextJS on Workers, and it includes a small demo: a button that increments a counter stored in Workers KV.
+This repo is a template that you can give to an AI agent so that you can quickly deploy full-stack web apps using a NextJS and Cloudflare Worker stack. It uses [vinext](https://vinext.dev/) to run NextJS on Workers, and it includes a small demo: a button that increments a counter stored in Workers KV, with a rate limit to stop spam.
 
 Your agent should be able to clone this repo, or use it to instantiate a new Github project for you, then guide you on how to get it deployed using Cloudflare.
 
@@ -20,6 +20,7 @@ This repo is meant to be an exceptionally lean implementation of this type of wo
 
 - vinext is in beta and does not support every NextJS feature. See the [compatibility page](https://vinext.dev/compatibility).
 - The counter is a demo of a KV binding, not an exact counter. Clicks at the same moment can be lost.
+- The button allows about 10 presses per minute for all users together. Cloudflare counts this separately in each of its locations.
 - Preview deployments for other branches are not set up.
 
 # How to use
@@ -29,17 +30,7 @@ This repo is meant to be an exceptionally lean implementation of this type of wo
 1. Set up the connection between Github and Cloudflare. This can be done by going to the Cloudflare Web console > Workers > Create application > Github. Then follow the prompts.
 2. Create a new Github repo by using this as a template.
 3. Go to the Cloudflare Web console > Workers > Create application > Github, and then pick your new repo.
-4. Make sure the Worker name matches `name` in `cloudflare.config.ts`, then set the build settings:
-
-   | Setting | Value |
-   | --- | --- |
-   | Build command | `npm run build` (usually the default) |
-   | Deploy command | `npx cf deploy --prebuilt` |
-   | Builds for non-production branches | Off |
-
-   > **You must change the deploy command.** The default, `npx wrangler deploy`, fails because this template uses Cloudflare's newer `cf` tool. You can change it later under the Worker's Settings > Build.
-
-5. Deploy, then enable the workers domain and your application will be live at `.workers.dev`! The first deploy creates the KV namespace for you.
+4. Follow the prompts, then enable the workers domain and your application will be live at `.workers.dev`! The first deploy creates the KV namespace for you.
 
 After that, every push to `main` builds and deploys the app.
 

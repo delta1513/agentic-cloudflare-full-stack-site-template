@@ -44,6 +44,7 @@ When you change the architecture, update this file in the same commit. Write the
 | Language | TypeScript |
 | Host | A Cloudflare Worker |
 | Storage | Workers KV, through the `COUNTER` binding |
+| Spam protection | A rate limit, through the `COUNTER_LIMIT` binding |
 | Cloudflare tool | `cf` (`cloudflare.config.ts`). This project does not use Wrangler. |
 | Package manager | npm |
 
@@ -58,9 +59,9 @@ TypeScript 7 runs side by side with TypeScript 6. In `package.json`, `typescript
 | `app/` | Pages and layouts (App Router) |
 | `app/layout.tsx` | Root layout and page metadata |
 | `app/page.tsx` | The home page. A Server Component that reads the count from KV. |
-| `app/actions.ts` | The Server Action that adds one to the count in KV |
+| `app/actions.ts` | The Server Action that checks the rate limit and adds one to the count in KV |
 | `app/counter.tsx` | The Client Component that shows the count and the button |
-| `app/big-red-button.tsx` | The animated red button, drawn as an inline SVG |
+| `app/push-button.tsx` | The red push button, drawn as an inline SVG |
 | `app/copy-prompt.tsx` | The box on the home page that shows the agent prompt and its copy button |
 | `app/globals.css` | Global CSS |
 | `public/_headers` | Cache rules for the static files |
@@ -88,7 +89,7 @@ TypeScript 7 runs side by side with TypeScript 6. In `package.json`, `typescript
 | `npm run preview` | Build, then run the production build at `http://localhost:4173` |
 | `npm run deploy` | Build and deploy by hand. This needs a Cloudflare login. |
 
-Cloudflare runs `npm run build`, then `npx cf deploy --prebuilt`. These commands are in the Cloudflare dashboard, not in this repository. See section 11.
+Cloudflare runs `npm run build`, then `npx cf deploy --prebuilt`. Cloudflare finds these commands by itself when the user creates the Worker. See section 11.
 
 ### 4.1 How to test the app
 
@@ -97,9 +98,10 @@ You can test the full app on your machine. You do not need a Cloudflare account,
 1. Run `npm install`.
 2. Run `npm run dev` in the background. Wait until `http://localhost:5173` answers.
 3. Open the page in a browser. You can use Playwright if your environment has it. The count has `data-testid="count"`.
-4. Press the big red button. Its accessible name is `Increment`. The count must go up by one.
+4. Press the red button. Its accessible name is `Increment`. The count must go up by one.
 5. Reload the page. The count must stay the same.
-6. Stop the dev server.
+6. Press the button more than 10 times in one minute. The page must show `Too many presses`, and the count must stop.
+7. Stop the dev server.
 
 Read these notes:
 
@@ -181,6 +183,13 @@ Choose the correct storage:
 
 KV is not exact. If two users write at the same time, one write can be lost. Other regions can show an old value for 60 seconds or more. KV permits one write each second for each key.
 
+To limit how often users do an action, use a rate limit binding. See `COUNTER_LIMIT` in `cloudflare.config.ts` and `app/actions.ts`. Obey these rules:
+
+- The `period` must be 10 or 60 seconds.
+- Use a different `namespace` number for each project. Workers in one account that use the same number and the same key share the count.
+- The limit is approximate. Each Cloudflare location counts separately. For an exact limit in all locations, use a Durable Object.
+- Do not set `scope: "global"`. The deploy fails if Cloudflare did not give the account access to it.
+
 Declare a secret with `bindings.secret()` in `cloudflare.config.ts`. Never write the value of a secret in this repository. The user sets the value in the Cloudflare dashboard.
 
 Cloudflare documentation exists in markdown form. Add `index.md` to the end of any documentation URL. For example, read `https://developers.cloudflare.com/workers/index.md`. This uses fewer tokens than the HTML page.
@@ -228,12 +237,8 @@ You cannot do these steps. The user does them one time. Tell the user about them
 4. Choose GitHub.
 5. Select the repository. Follow the prompts.
 6. Make sure that the Worker name is the same as `name` in `cloudflare.config.ts`.
-7. Set the build command to `npm run build`. This is usually the default.
-8. Set the deploy command to `npx cf deploy --prebuilt`. The default is `npx wrangler deploy`. The default does not work with this project.
-9. Turn off builds for branches that are not `main`. This template does not set up previews.
-10. Save and deploy.
-
-To change these commands later, open the Worker. Go to Settings, then Build.
+7. Keep the default build settings. Cloudflare finds the correct commands by itself.
+8. Save and deploy.
 
 ### 11.3 Make the site public
 
@@ -252,7 +257,7 @@ Each push to `main` starts a new build and deploy. The build log is in the Worke
 
 | Problem | Cause and fix |
 | --- | --- |
-| The deploy step fails and asks for a `wrangler.jsonc` file or an entry point | The deploy command is the default. Set it to `npx cf deploy --prebuilt`. See section 11.2. |
+| The deploy step fails and asks for a `wrangler.jsonc` file or an entry point | The deploy command is for Wrangler. Open the Worker, go to Settings, then Build. Set the deploy command to `npx cf deploy --prebuilt`. |
 | The deploy step cannot find the Build Output | The build command is empty. Set it to `npm run build`. |
 | The deploy goes to a different Worker, or fails with a name error | The Worker name in Cloudflare is different from `name` in `cloudflare.config.ts`. Make the two names the same. |
 | The Cloudflare build cannot find a package | `package-lock.json` is not committed, or it is out of date. Run `npm install` and commit the file. |

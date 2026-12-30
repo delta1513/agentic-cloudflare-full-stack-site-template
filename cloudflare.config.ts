@@ -15,6 +15,12 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       // No ID here: the first deploy creates the KV namespace.
       COUNTER: bindings.kv(),
+      // 10 presses each minute for all users together, counted per Cloudflare location.
+      // Workers in the same account that use the same namespace number share the count.
+      COUNTER_LIMIT: bindings.rateLimit({
+        namespace: "481027",
+        simple: { limit: 10, period: 60 },
+      }),
     },
   }),
 });

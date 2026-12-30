@@ -35,13 +35,13 @@ Search the repository for the old name `agentic-cloudflare-full-stack-site-templ
 
 | File | What to change |
 | --- | --- |
-| `cloudflare.config.ts` | Set `name` to the project name. Remove the `COUNTER` binding, unless the new project needs it. |
+| `cloudflare.config.ts` | Set `name` to the project name. Remove the `COUNTER` and `COUNTER_LIMIT` bindings, unless the new project needs them. If you keep a rate limit, change its `namespace` to a new random number. |
 | `package.json` | Set `name` to the project name. |
 | `package-lock.json` | Run `npm install`. This updates the `name` fields. Do not edit the file by hand. |
 | `app/layout.tsx` | Set `title` and `description` in `metadata`. |
 | `app/page.tsx` | Replace the template text with the home page of the new project. Remove the text about the template, its rationale, its limitations, and how to use it. Remove the footer link to the template repository. |
 | `app/copy-prompt.tsx` | Delete the file, unless the new project needs it. Delete the `.prompt` styles in `app/globals.css` too. |
-| `app/counter.tsx`, `app/big-red-button.tsx`, `app/actions.ts` | Delete the files, unless the new project needs them. Delete the `.counter`, `.big-red-button`, and `.brb-` styles in `app/globals.css` too. |
+| `app/counter.tsx`, `app/push-button.tsx`, `app/actions.ts` | Delete the files, unless the new project needs them. Delete the `.counter`, `.push-button`, and `.cap` styles, and the `cap-` keyframes, in `app/globals.css` too. |
 | `public/get_started.md` | Delete the file. It is only for the template. |
 | `README.md` | Rewrite the file for the new project. Remove the link to the template demo. Remove the template text. Add what the project does and how to run it. |
 | `public/llms.txt` | Rewrite the file. See section 4. |
@@ -92,6 +92,6 @@ Do the checks in section 9 of `AGENTS.md`. In addition, do these checks:
 1. Commit the changes with a clear message.
 2. Push as `AGENTS.md` section 10 says.
 3. Tell the user the Worker name that you chose.
-4. Tell the user to do the Cloudflare steps in section 11 of `AGENTS.md`, if the site is not deployed yet. Tell the user to set the deploy command to `npx cf deploy --prebuilt`.
+4. Tell the user to do the Cloudflare steps in section 11 of `AGENTS.md`, if the site is not deployed yet.
 5. Tell the user to check the build in the Cloudflare dashboard.
 6. Tell the user to add the final site address to `public/llms.txt` when they know it.

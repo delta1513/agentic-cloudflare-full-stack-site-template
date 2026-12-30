@@ -88,125 +88,69 @@ button:disabled {
   font-variant-numeric: tabular-nums;
 }
 
-/* Big red button. The class selectors override the generic button rules above. */
-.big-red-button {
+/* Push button. The class selectors override the generic button rules above. */
+.push-button {
   padding: 0;
   border: 0;
-  border-radius: 1.5rem;
-  user-select: none;
+  border-radius: 50%;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
-.big-red-button:hover:not(:disabled) {
+.push-button:hover:not(:disabled) {
   background: transparent;
 }
 
 /* Pending lasts only a moment, so do not dim: it would flicker. */
-.big-red-button:disabled {
+.push-button:disabled {
   opacity: 1;
 }
 
-.big-red-button:focus-visible {
-  outline: 3px solid light-dark(#1d4ed8, #93c5fd);
-  outline-offset: 4px;
+.push-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 
-.big-red-button svg {
+.push-button svg {
   display: block;
-  width: 12rem;
-  height: auto;
-  overflow: visible;
-  pointer-events: none;
+  width: 5rem;
+  height: 5rem;
 }
 
-.brb-label {
-  fill: #fff;
-  opacity: 0.92;
-  font: 800 19px system-ui, sans-serif;
-  letter-spacing: 3px;
-  text-anchor: middle;
+.cap {
+  transform-origin: 50px 50px;
 }
 
-/* No transition on release: the spring animation takes over from the same depth. */
-.big-red-button:active .brb-hold {
-  transform: translateY(11px);
-}
-
-.brb-ring,
-.brb-sparks {
-  fill: none;
-  stroke-linecap: round;
+.cap-shade {
   opacity: 0;
 }
 
-.brb-ring {
-  stroke: #ff3b30;
-  stroke-width: 4;
-  transform-box: fill-box;
-  transform-origin: center;
+.push-button:active .cap {
+  transform: scale(0.95);
 }
 
-.brb-sparks {
-  stroke: #f59e0b;
-  stroke-width: 4;
-  transform-origin: 100px 80px;
+.push-button:active .cap-shade {
+  opacity: 0.25;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .big-red-button:active .brb-hold {
-    transition: transform 60ms ease-out;
+  .cap.is-released {
+    animation: cap-release 200ms ease-out;
   }
 
-  .brb-dome.is-pressed {
-    animation: brb-spring 380ms ease-out;
-  }
-
-  .brb-ring {
-    animation: brb-ring 500ms ease-out;
-  }
-
-  .brb-sparks {
-    animation: brb-sparks 420ms ease-out;
+  .is-released .cap-shade {
+    animation: cap-shade 200ms ease-out;
   }
 }
 
-@keyframes brb-spring {
-  0% {
-    transform: translateY(11px);
-  }
-  40% {
-    transform: translateY(-4px);
-  }
-  70% {
-    transform: translateY(1.5px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-
-@keyframes brb-ring {
+@keyframes cap-release {
   from {
-    opacity: 0.9;
-    transform: scale(0.85);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.4);
+    transform: scale(0.95);
   }
 }
 
-@keyframes brb-sparks {
-  0% {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-  25% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.15);
+@keyframes cap-shade {
+  from {
+    opacity: 0.25;
   }
 }
