@@ -89,7 +89,7 @@ TypeScript 7 runs side by side with TypeScript 6. In `package.json`, `typescript
 | `npm run preview` | Build, then run the production build at `http://localhost:4173` |
 | `npm run deploy` | Build and deploy by hand. This needs a Cloudflare login. |
 
-Cloudflare runs `npm run build`, then `npx cf deploy --prebuilt`. Cloudflare finds these commands by itself when the user creates the Worker. See section 11.
+Cloudflare runs `npm run build`, then `npx cf deploy --prebuilt`. Cloudflare finds these commands by itself when the user creates the Worker.
 
 ### 4.1 How to test the app
 
@@ -201,43 +201,9 @@ Do these checks in order. Fix each problem before you go to the next check.
 
 After you push, Cloudflare builds the site. You cannot see the Cloudflare build from here. Tell the user to check the build in the Cloudflare dashboard.
 
-## 11. What the user must do in Cloudflare
+The user must connect Cloudflare to GitHub and create the Worker one time. If the user asks how to set up the deployment, or if the site is not deployed yet, use the `deployment-setup` skill in `.claude/skills/deployment-setup/SKILL.md`.
 
-You cannot do these steps. The user does them one time. Tell the user about them if the site does not deploy.
-
-### 11.1 Connect Cloudflare to GitHub (one time for each account)
-
-1. Log in to the Cloudflare dashboard.
-2. Go to Workers & Pages.
-3. Start to create an application. Choose the GitHub option.
-4. Follow the prompts. Install the Cloudflare app in GitHub.
-5. Give the app access to the repository. The user can choose all repositories or only selected repositories.
-
-### 11.2 Create the Worker (one time for each project)
-
-1. Make the GitHub repository first. Use this template.
-2. In the Cloudflare dashboard, go to Workers & Pages.
-3. Click Create application.
-4. Choose GitHub.
-5. Select the repository. Follow the prompts.
-6. Make sure that the Worker name is the same as `name` in `cloudflare.config.ts`.
-7. Keep the default build settings. Cloudflare finds the correct commands by itself.
-8. Save and deploy.
-
-### 11.3 Make the site public
-
-1. Open the Worker in the Cloudflare dashboard.
-2. Go to Settings, then Domains & Routes.
-3. Enable the `workers.dev` domain.
-4. Open the `workers.dev` address. The site is now public.
-
-The user can add a custom domain in the same place.
-
-### 11.4 After the setup
-
-Each push to `main` starts a new build and deploy. The build log is in the Worker, under Deployments or Builds. If the build fails, read the log. Fix the error in the code. Push again.
-
-## 12. Common problems
+## 11. Common problems
 
 | Problem | Cause and fix |
 | --- | --- |

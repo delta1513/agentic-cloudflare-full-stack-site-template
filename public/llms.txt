@@ -7,7 +7,8 @@ This site is built from a template meant to be used by AI agents. It supports se
 ## Docs
 
 - [Get started](/get_started.md): Short instructions for an agent that starts a new application from this template
-- [AGENTS.md](https://raw.githubusercontent.com/delta1513/agentic-cloudflare-full-stack-site-template/main/AGENTS.md): Instructions for agents - stack, commands, how to test, supported features, bindings, pre-push checks, and Cloudflare setup
+- [AGENTS.md](https://raw.githubusercontent.com/delta1513/agentic-cloudflare-full-stack-site-template/main/AGENTS.md): Instructions for agents - stack, commands, how to test, supported features, bindings, and pre-push checks
+- [Deployment setup](https://raw.githubusercontent.com/delta1513/agentic-cloudflare-full-stack-site-template/main/.claude/skills/deployment-setup/SKILL.md): Steps that the user must do in the Cloudflare dashboard to deploy the site
 - [Home page](/): Overview of the template, its rationale, limitations, and a prompt to give to an AI agent
 
 ## Source

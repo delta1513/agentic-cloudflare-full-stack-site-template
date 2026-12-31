@@ -92,6 +92,6 @@ Do the checks in section 9 of `AGENTS.md`. In addition, do these checks:
 1. Commit the changes with a clear message.
 2. Push as `AGENTS.md` section 10 says.
 3. Tell the user the Worker name that you chose.
-4. Tell the user to do the Cloudflare steps in section 11 of `AGENTS.md`, if the site is not deployed yet.
+4. If the site is not deployed yet, use the `deployment-setup` skill. Tell the user to do the Cloudflare steps in it.
 5. Tell the user to check the build in the Cloudflare dashboard.
 6. Tell the user to add the final site address to `public/llms.txt` when they know it.
